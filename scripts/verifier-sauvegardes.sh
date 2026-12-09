@@ -19,12 +19,14 @@ if [[ -n "$restaurations" && ! -r "$restaurations" ]]; then
     exit 2
 fi
 
+source "$(dirname "$0")/rapport.sh"
+
 fichiers=("$inventaire" "$journal")
 if [[ -n "$restaurations" ]]; then
     fichiers+=("$restaurations")
 fi
 
-awk -F '\t' -v environnement="$environnement" \
+sortie=$(awk -F '\t' -v environnement="$environnement" \
     -v avec_restaurations="${restaurations:+1}" \
     -v service_restaure="inscriptions" '
     FILENAME == ARGV[1] {
@@ -71,30 +73,46 @@ awk -F '\t' -v environnement="$environnement" \
             }
         }
 
-        # Preuve de restauration exigee si le service est attendu
+        # Preuve de restauration exigee si le service est attendu.
+        # Seule une preuve du meme environnement et du meme identifiant compte.
         restauration_ok = 1
+        r_env = "-"
+        id = "-"
+        raison = "restauration non requise"
         if (service_restaure in attendu) {
             restauration_ok = 0
+            id = (service_restaure in identifiant) ? identifiant[service_restaure] : "inconnu"
             if (avec_restaurations != "1") {
-                printf "restauration %s : NON VERIFIEE (journal des restaurations non fourni)\n", service_restaure
+                raison = "journal des restaurations non fourni"
             } else if (!(service_restaure in statut) || statut[service_restaure] != "OK") {
-                printf "restauration %s : NON VERIFIEE (aucune sauvegarde OK)\n", service_restaure
+                raison = "aucune sauvegarde OK pour " service_restaure
             } else {
-                id = identifiant[service_restaure]
                 if (!(id in r_statut)) {
-                    printf "restauration %s : ABSENTE pour %s\n", service_restaure, id
-                } else if (r_statut[id] == "OK") {
-                    printf "restauration %s : OK pour %s (%s)\n", service_restaure, id, r_heure[id]
-                    restauration_ok = 1
+                    raison = "aucune restauration de cet identifiant en " environnement
                 } else {
-                    printf "restauration %s : %s pour %s (%s)\n", service_restaure, r_statut[id], id, r_heure[id]
+                    r_env = environnement
+                    raison = "restauration " r_statut[id] " a " r_heure[id]
+                    restauration_ok = (r_statut[id] == "OK")
                 }
             }
         }
 
         go = (succes == nombre && restauration_ok)
+        if (succes != nombre) {
+            raison = "sauvegardes OK : " succes + 0 "/" nombre "; " raison
+        }
         printf "%s : %d/%d sauvegardes OK (%s)\n",
             go ? "GO" : "STOP", succes, nombre, environnement
+        printf "%s\t%s\t%s\t%s\n", go ? "GO" : "STOP", r_env, id, raison
         exit (go ? 0 : 1)
     }
-' "${fichiers[@]}"
+' "${fichiers[@]}")
+code=$?
+
+# Rapport des sauvegardes, puis les quatre valeurs transmises a l'affichage
+printf '%s\n' "$sortie" | sed '$d'
+IFS=$'\t' read -r verdict env_preuve id_preuve raison <<< "$(printf '%s\n' "$sortie" | tail -n 1)"
+if [[ $code -le 1 ]]; then
+    afficher_rapport "$verdict" "$env_preuve" "$id_preuve" "$raison"
+fi
+exit "$code"
