@@ -19,7 +19,7 @@
   - `7775d0b` · ajout de `tests/test-restauration.sh` (trois cas : ok → GO code 0, absentes → STOP code 1, echec → STOP code 1). Commit séparé pour montrer d'abord le comportement attendu et l'échec sur la base.
   - `66e76e0` · `config/services-production.txt` (+ inscriptions) et `scripts/verifier-sauvegardes.sh` (4e argument facultatif, contrôle de restauration). Commit séparé car c'est le changement de code qui fait passer les tests.
 - Lien de la pull request : https://github.com/louisGit0/sauvegardes-equipe/pull/1
-- Contrôle rejoué en revue : à compléter avec le cas rejoué et son résultat (voir commentaire de la pull request).
+- Contrôle rejoué en revue (commentaire dans la pull request #1) : sur `7a6542d`, `bash scripts/verifier-sauvegardes.sh config/services-production.txt journaux/nuit.tsv production journaux/restaurations-absentes.tsv` → « restauration inscriptions : ABSENTE pour INS-20261209-001 », « STOP : 3/3 sauvegardes OK (production) », code 1. Conforme : la seule preuve concerne INS-20261208-001.
 
 ### Q3 · Décision de livraison
 
