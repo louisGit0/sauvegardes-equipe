@@ -74,3 +74,26 @@ bash scripts/verifier-sauvegardes.sh config/services-production.txt journaux/nui
 Sans partenaire, la relecture a été faite par moi-même dans la pull request :
 j'ai rejoué un cas après publication de la branche et consigné le résultat
 en commentaire de la pull request.
+
+## Partie 2 · Incident Inscriptions (travail individuel)
+
+Reprise depuis la version du matin (tag `livraison-matin`) sur la branche
+`incident`. J'ai tenu seul les deux rôles prévus pour le binôme :
+
+| Problème | Fichiers | Commit |
+|---|---|---|
+| Journaux du ticket et du témoin | `journaux/restaurations-ticket.tsv`, `journaux/restaurations-temoin.tsv` | `cd0a8e1` |
+| Le verdict est-il fiable ? Test prouvant que seule la preuve de production compte | `tests/test-incident.sh` | `55dbf99` |
+| Le rapport justifie-t-il la décision ? Fonction d'affichage séparée et son test | `scripts/rapport.sh`, `tests/test-rapport.sh` | `7cd7a6c` |
+| Réunion : le contrôle appelle la fonction | `scripts/verifier-sauvegardes.sh` | `7dc7be0` |
+
+Le contrôle transmet quatre valeurs à `afficher_rapport` : verdict,
+environnement de la preuve retenue, identifiant de la sauvegarde et raison.
+
+```
+bash tests/test-incident.sh
+bash tests/test-rapport.sh
+bash scripts/verifier-sauvegardes.sh config/services-production.txt journaux/nuit.tsv production journaux/restaurations-ticket.tsv
+```
+
+Résultat : ticket → STOP (restauration ECHEC en production à 03:00), témoin → GO.
