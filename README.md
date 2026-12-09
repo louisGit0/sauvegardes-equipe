@@ -29,3 +29,48 @@ format HH:MM, environnement, service, identifiant de sauvegarde, statut
 
 Les trois journaux d’exemple sont indépendants. Chacun représente un état à
 utiliser séparément pour vérifier le contrôle ajouté pendant le TP.
+
+## Travail réalisé en individuel (TP du 9 décembre)
+
+Ce TP est prévu en binôme. Arrivé en retard, je l'ai réalisé seul, avec
+l'accord du formateur. J'ai donc assuré les deux rôles prévus par le sujet,
+dans deux commits distincts, tous signés avec mon compte GitHub `louisGit0`.
+
+### Répartition des deux tâches
+
+| Tâche | Fichiers | Commit |
+|---|---|---|
+| Tests : les trois cas de restauration et leurs verdicts attendus | `tests/test-restauration.sh` | `7775d0b` |
+| Contrôle : vérification de la restauration pour le bon identifiant | `scripts/verifier-sauvegardes.sh`, `config/services-production.txt` | `66e76e0` |
+
+J'ai d'abord ajouté le test et constaté qu'il échouait sur la base fournie
+(le script refusait un quatrième argument, code 1). J'ai ensuite modifié le
+contrôle et rejoué les deux fichiers de test : tous les cas passent (code 0).
+
+### Ce que fait le contrôle modifié
+
+- `inscriptions` est ajouté à la liste des services de production.
+- Les trois arguments existants sont conservés. Un quatrième argument
+  facultatif donne le journal des restaurations.
+- Le script retient l'identifiant de la dernière sauvegarde d'Inscriptions
+  dans le journal de nuit, puis cherche une restauration de cet identifiant
+  exact, dans le même environnement.
+- GO seulement si toutes les sauvegardes sont OK et si cette restauration
+  est OK. Sinon STOP, avec la raison écrite dans le rapport : journal non
+  fourni, restauration ABSENTE pour cet identifiant, ou ECHEC.
+- Codes de sortie inchangés : 0 pour GO, 1 pour STOP, 2 pour une erreur
+  d'utilisation ou un fichier illisible.
+
+### Relancer les vérifications
+
+```
+bash tests/test-controle.sh
+bash tests/test-restauration.sh
+bash scripts/verifier-sauvegardes.sh config/services-production.txt journaux/nuit.tsv production journaux/restaurations-ok.tsv
+```
+
+### Revue
+
+Sans partenaire, la relecture a été faite par moi-même dans la pull request :
+j'ai rejoué un cas après publication de la branche et consigné le résultat
+en commentaire de la pull request.
